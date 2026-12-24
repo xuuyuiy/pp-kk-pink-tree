@@ -1284,12 +1284,22 @@
         async function loadHandLandmarker() {
             if (handLandmarker || handLandmarkerLoading) return;
             handLandmarkerLoading = true;
+            const loadPromise = createHandLandmarker();
             try {
-                handLandmarker = await createHandLandmarker();
+                const timeout = new Promise((_, reject) => {
+                    setTimeout(() => reject(new Error('Hand model loading timed out')), 10000);
+                });
+                handLandmarker = await Promise.race([loadPromise, timeout]);
                 if (cameraStream) modeNote.textContent = '手势识别已就绪，拨动食指旋转。';
             } catch (error) {
-                modeNote.textContent = '手势识别加载失败，可继续用手指拖动画面。';
+                modeNote.textContent = '手势识别加载较慢，可先用手指拖动画面。稍后完成后会自动启用。';
                 console.warn('Hand recognition failed to load', error);
+                loadPromise.then(landmarker => {
+                    if (!handLandmarker) {
+                        handLandmarker = landmarker;
+                        if (cameraStream) modeNote.textContent = '手势识别已就绪，拨动食指旋转。';
+                    }
+                }).catch(() => {});
             } finally {
                 handLandmarkerLoading = false;
             }
