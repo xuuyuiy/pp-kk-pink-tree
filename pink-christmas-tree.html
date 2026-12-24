@@ -281,6 +281,7 @@
         let photoArchive;
         let pendingImports = 0;
         let handLandmarker;
+        let handLandmarkerLoading = false;
         let cameraStream;
         let lastVideoTime = -1;
         let lastPrediction = -Infinity;
@@ -1260,14 +1261,13 @@
                 video.srcObject = stream;
                 preview.hidden = false;
                 await video.play();
-                modeNote.textContent = '正在加载手势识别…';
-                handLandmarker ??= await createHandLandmarker();
                 if (cameraStream !== stream) return;
                 lastVideoTime = -1;
                 cameraToggle.textContent = '关闭摄像头';
                 cameraToggle.setAttribute('aria-pressed', 'true');
-                modeNote.textContent = '';
+                modeNote.textContent = handLandmarker ? '' : '摄像头已开启，手势识别正在后台加载。加载期间可用手指拖动画面。';
                 requestAnimationFrame(predictWebcam);
+                loadHandLandmarker();
             } catch (error) {
                 stopCamera();
                 modeNote.textContent = error.name === 'NotAllowedError'
@@ -1279,9 +1279,23 @@
             }
         }
 
+        async function loadHandLandmarker() {
+            if (handLandmarker || handLandmarkerLoading) return;
+            handLandmarkerLoading = true;
+            try {
+                handLandmarker = await createHandLandmarker();
+                if (cameraStream) modeNote.textContent = '手势识别已就绪，拨动食指旋转。';
+            } catch (error) {
+                modeNote.textContent = '手势识别加载失败，可继续用手指拖动画面。';
+                console.warn('Hand recognition failed to load', error);
+            } finally {
+                handLandmarkerLoading = false;
+            }
+        }
+
         function predictWebcam(now) {
             if (!cameraStream) return;
-            if (!photoManager.open && !drag && video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastPrediction >= 50) {
+            if (!photoManager.open && handLandmarker && !drag && video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastPrediction >= 50) {
                 lastVideoTime = video.currentTime;
                 lastPrediction = now;
                 try {
