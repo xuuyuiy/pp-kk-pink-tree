@@ -289,6 +289,7 @@
         let handTurn = null;
         let handLastSampleAt = 0;
         let lastPointingAt = -Infinity;
+        let fistFrames = 0;
         const handSwipeVelocity = { x: 0, y: 0 };
         let pinchHeld = false;
         let lastHandSeen = -Infinity;
@@ -1361,6 +1362,7 @@
             const handSize = lm ? distance(lm[0], lm[9]) : 0;
             if (handSize < 0.02) {
                 handTurn = null;
+                fistFrames = 0;
                 if (now - lastHandSeen > 260) pinchHeld = false;
                 debugInfo.textContent = '请将一只手完整放入画面';
                 return;
@@ -1379,6 +1381,7 @@
                 && !middleExtended && !ringExtended && !pinkyExtended;
             if (pointing) {
                 lastPointingAt = now;
+                fistFrames = 0;
                 pinchHeld = false;
                 if (!handTurn) {
                     handTurn = { x: index.x, y: index.y };
@@ -1421,9 +1424,19 @@
             handTurn = null;
             const tips = [8, 12, 16, 20];
             const extensionRatio = tips.reduce((sum, tip) => sum + distance(lm[tip], lm[0]), 0) / (4 * handSize);
-            if (fist || extensionRatio < 1.5) {
+            // Do not let one noisy frame during a swipe collapse the tree.
+            // A fist must be stable across several predictions and must be
+            // separated from the most recent pointing gesture.
+            if (fist) fistFrames++;
+            else fistFrames = 0;
+            if (now - lastPointingAt < 520) {
+                debugInfo.textContent = '食指拨动旋转';
+                return;
+            }
+            if (fistFrames >= 4) {
                 restoreTree();
-            } else if (extensionRatio > 1.7) {
+                fistFrames = 0;
+            } else if (extensionRatio > 1.85 && !pinchHeld) {
                 setMode('SCATTER');
             }
             debugInfo.textContent = STATE.mode;
