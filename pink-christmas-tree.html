@@ -1049,7 +1049,11 @@
         }
 
         function hasSharedGift() {
-            return location.hash.startsWith('#gift=');
+            return Boolean(new URLSearchParams(location.search).get('gift')) || location.hash.startsWith('#gift=');
+        }
+
+        function sharedGiftId() {
+            return new URLSearchParams(location.search).get('gift');
         }
 
         function bytesToBase64(bytes) {
@@ -1077,7 +1081,16 @@
 
         async function restoreSharedGift() {
             try {
-                const payload = decodeGift(location.hash.slice('#gift='.length));
+                let payload;
+                const id = sharedGiftId();
+                if (id) {
+                    const response = await fetch(`https://freepastebin.com/api/pastes/${encodeURIComponent(id)}`);
+                    if (!response.ok) throw new Error(`Share record request failed: ${response.status}`);
+                    const record = await response.json();
+                    payload = JSON.parse(record.content);
+                } else {
+                    payload = decodeGift(location.hash.slice('#gift='.length));
+                }
                 const photos = Array.isArray(payload.photos) ? payload.photos.slice(0, 8) : [];
                 for (const record of photos) {
                     if (!record?.src) continue;
@@ -1114,9 +1127,18 @@
                     canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
                     records.push({ name: photo.name, src: canvas.toDataURL('image/jpeg', 0.58) });
                 }
-                const url = `${location.href.split('#')[0]}#gift=${encodeGift({ version: 1, photos: records })}`;
-                if (url.length > 900000) {
-                    modeNote.textContent = '照片总大小超过微信链接限制，请减少照片数量后再试。';
+                const payload = JSON.stringify({ version: 1, photos: records });
+                const response = await fetch('https://freepastebin.com/api/pastes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: payload, title: 'pink-christmas-tree-share' })
+                });
+                if (!response.ok) throw new Error(`Share record upload failed: ${response.status}`);
+                const record = await response.json();
+                if (!record.id) throw new Error('Share record did not return an id');
+                const url = `${location.origin}${location.pathname}?view=mobile&gift=${encodeURIComponent(record.id)}`;
+                if (url.length > 5000) {
+                    modeNote.textContent = '分享链接生成失败，请稍后重试。';
                     return;
                 }
                 shareUrlInput.value = url;
@@ -1125,6 +1147,9 @@
                 shareUrlInput.focus();
                 shareUrlInput.select();
                 modeNote.textContent = '分享链接已生成，请点击复制，或长按链接复制。';
+            } catch (error) {
+                modeNote.textContent = '分享记录上传失败，请检查网络后重试。';
+                console.warn('Could not create shared gift record', error);
             } finally {
                 shareGift.disabled = false;
                 shareGift.textContent = '分享惊喜链接';
