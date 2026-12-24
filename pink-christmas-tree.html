@@ -1121,6 +1121,19 @@
                     modeNote.textContent = '照片总大小超过链接限制，请减少照片数量后再试。';
                     return;
                 }
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: '一棵粉色圣诞树',
+                            text: '送你一个小惊喜，打开就能看到树上的照片。',
+                            url
+                        });
+                        modeNote.textContent = '已打开系统分享面板，可以直接选择微信发送。';
+                        return;
+                    } catch (error) {
+                        if (error.name === 'AbortError') return;
+                    }
+                }
                 shareUrlInput.value = url;
                 shareStatus.textContent = '';
                 shareDialog.showModal();
