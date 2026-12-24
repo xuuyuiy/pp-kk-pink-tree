@@ -300,6 +300,7 @@
         let lastPrediction = -Infinity;
         let drag = null;
         let pinchHeld = false;
+        let pinchReleaseFrames = 0;
         let lastHandSeen = -Infinity;
         let lastPhotoFocused = null;
         let manualRotation = false;
@@ -1274,6 +1275,7 @@
             video.srcObject = null;
             preview.hidden = true;
             pinchHeld = false;
+            pinchReleaseFrames = 0;
             cameraToggle.textContent = '开启摄像头';
             cameraToggle.setAttribute('aria-pressed', 'false');
         }
@@ -1406,7 +1408,6 @@
             const lm = result.landmarks?.[0];
             const handSize = lm ? distance(lm[0], lm[9]) : 0;
             if (handSize < 0.02) {
-                if (now - lastHandSeen > 260) pinchHeld = false;
                 debugInfo.textContent = '请将一只手完整放入画面';
                 return;
             }
@@ -1416,14 +1417,25 @@
             const openPalm = extended.every(Boolean);
             const closedFist = extended.every(value => !value);
             const pinchGap = distance(lm[4], lm[8]) / handSize;
-            const pinching = pinchGap < (pinchHeld ? 0.56 : 0.42) && !openPalm && !closedFist;
-            if (pinching) {
+            const pinchCandidate = pinchGap < 0.48 && !openPalm && !closedFist;
+            if (pinchCandidate) {
+                pinchReleaseFrames = 0;
                 if (!pinchHeld) focusRandomPhoto();
                 pinchHeld = true;
                 debugInfo.textContent = '已识别捏合';
                 return;
             }
-            pinchHeld = false;
+            if (pinchHeld) {
+                // Keep the selected photo locked through brief landmark jitter.
+                // Release only after several clearly open frames.
+                pinchReleaseFrames = pinchGap > 0.72 ? pinchReleaseFrames + 1 : 0;
+                if (pinchReleaseFrames < 4) {
+                    debugInfo.textContent = '照片已锁定';
+                    return;
+                }
+                pinchHeld = false;
+                pinchReleaseFrames = 0;
+            }
 
             if (closedFist) {
                 restoreTree();
