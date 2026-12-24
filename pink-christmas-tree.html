@@ -232,10 +232,9 @@
         <div class="share-dialog-content">
             <h2 id="share-title">分享惊喜链接</h2>
             <p>复制下面的链接发给朋友，对方打开后就能看到这棵树。</p>
-            <input id="share-url" type="text" readonly aria-label="分享链接">
+            <textarea id="share-url" readonly aria-label="分享链接" rows="4"></textarea>
             <div class="share-actions">
                 <button class="control" type="button" id="copy-share">复制链接</button>
-                <button class="control" type="button" id="native-share">系统分享</button>
                 <form method="dialog"><button class="control" type="submit">关闭</button></form>
             </div>
             <p id="share-status" role="status"></p>
@@ -334,7 +333,6 @@
         const shareDialog = document.getElementById('share-dialog');
         const shareUrlInput = document.getElementById('share-url');
         const copyShare = document.getElementById('copy-share');
-        const nativeShare = document.getElementById('native-share');
         const shareStatus = document.getElementById('share-status');
         const modeButtons = {
             SCATTER: document.getElementById('scatter'),
@@ -1121,25 +1119,12 @@
                     modeNote.textContent = '照片总大小超过链接限制，请减少照片数量后再试。';
                     return;
                 }
-                if (navigator.share) {
-                    try {
-                        await navigator.share({
-                            title: '一棵粉色圣诞树',
-                            text: '送你一个小惊喜，打开就能看到树上的照片。',
-                            url
-                        });
-                        modeNote.textContent = '已打开系统分享面板，可以直接选择微信发送。';
-                        return;
-                    } catch (error) {
-                        if (error.name === 'AbortError') return;
-                    }
-                }
                 shareUrlInput.value = url;
                 shareStatus.textContent = '';
                 shareDialog.showModal();
                 shareUrlInput.focus();
                 shareUrlInput.select();
-                modeNote.textContent = '分享链接已生成，请复制或使用系统分享。';
+                modeNote.textContent = '分享链接已生成，请点击复制，或长按链接复制。';
             } finally {
                 shareGift.disabled = false;
                 shareGift.textContent = '分享惊喜链接';
@@ -1499,7 +1484,6 @@
             cameraToggle.addEventListener('click', toggleCamera);
             shareGift.addEventListener('click', createGiftLink);
             copyShare.addEventListener('click', copyGiftLink);
-            nativeShare.addEventListener('click', shareGiftLinkWithSystem);
             modeButtons.SCATTER.addEventListener('click', () => setMode('SCATTER'));
             modeButtons.FOCUS.addEventListener('click', focusRandomPhoto);
             modeButtons.TREE.addEventListener('click', restoreTree);
