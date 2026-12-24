@@ -288,6 +288,7 @@
         let drag = null;
         let handTurn = null;
         let handLastSampleAt = 0;
+        let lastPointingAt = -Infinity;
         const handSwipeVelocity = { x: 0, y: 0 };
         let pinchHeld = false;
         let lastHandSeen = -Infinity;
@@ -1368,31 +1369,17 @@
             lastHandSeen = now;
             const index = lm[8];
             const pinchGap = distance(lm[4], index) / handSize;
-            // A pinching hand can curl the remaining fingers. Distinguish that
-            // from a fist by checking that the index tip reaches out of the palm.
-            const indexBase = lm[5];
-            const pinkyBase = lm[17];
-            const palmWidth = distance(indexBase, pinkyBase);
-            const indexTowardThumb = palmWidth > 0.01 && (
-                ((indexBase.x - index.x) * (pinkyBase.x - indexBase.x)
-                + (indexBase.y - index.y) * (pinkyBase.y - indexBase.y)) / palmWidth > 0.26 * handSize
-            );
-            const pinchShape = distance(lm[0], index) - distance(lm[0], indexBase) > 0.12 * handSize
-                || indexTowardThumb
-                || [9, 13, 17].some(start => fingerExtended(lm, start, handSize));
-            const pinching = pinchShape && pinchGap < (pinchHeld ? 0.60 : 0.44);
-            if (pinching) {
-                handTurn = null;
-                if (!pinchHeld) focusRandomPhoto();
-                pinchHeld = true;
-                debugInfo.textContent = '已识别捏合';
-                return;
-            }
-            pinchHeld = false;
-
-            const pointing = fingerExtended(lm, 5, handSize)
-                && [9, 13, 17].every(start => !fingerExtended(lm, start, handSize));
+            const indexExtended = fingerExtended(lm, 5, handSize);
+            const middleExtended = fingerExtended(lm, 9, handSize);
+            const ringExtended = fingerExtended(lm, 13, handSize);
+            const pinkyExtended = fingerExtended(lm, 17, handSize);
+            // Check the one-finger swipe before pinch. This prevents thumb jitter
+            // during a swipe from opening a random photo.
+            const pointing = indexExtended
+                && !middleExtended && !ringExtended && !pinkyExtended;
             if (pointing) {
+                lastPointingAt = now;
+                pinchHeld = false;
                 if (!handTurn) {
                     handTurn = { x: index.x, y: index.y };
                     handLastSampleAt = now;
@@ -1415,10 +1402,26 @@
                 return;
             }
 
+            // Pinch requires a clearly closed index finger and a short thumb-index
+            // gap. A recent swipe gets a short cooldown to avoid accidental focus.
+            const pinching = now - lastPointingAt > 320
+                && !indexExtended
+                && pinchGap < (pinchHeld ? 0.52 : 0.34);
+            if (pinching) {
+                handTurn = null;
+                if (!pinchHeld) focusRandomPhoto();
+                pinchHeld = true;
+                debugInfo.textContent = '已识别捏合';
+                return;
+            }
+            pinchHeld = false;
+
+            const fist = !indexExtended
+                && [9, 13, 17].every(start => !fingerExtended(lm, start, handSize));
             handTurn = null;
             const tips = [8, 12, 16, 20];
             const extensionRatio = tips.reduce((sum, tip) => sum + distance(lm[tip], lm[0]), 0) / (4 * handSize);
-            if (extensionRatio < 1.5 && !pinchShape) {
+            if (fist || extensionRatio < 1.5) {
                 restoreTree();
             } else if (extensionRatio > 1.7) {
                 setMode('SCATTER');
