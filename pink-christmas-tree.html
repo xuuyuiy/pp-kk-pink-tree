@@ -1360,10 +1360,10 @@
             return Math.hypot(a.x - b.x, a.y - b.y);
         }
 
-        function fingerExtended(landmarks, start, handSize) {
+        function fingerExtended(landmarks, start, handSize, straightness = 0.86) {
             const [base, first, second, tip] = landmarks.slice(start, start + 4);
             const length = distance(base, first) + distance(first, second) + distance(second, tip);
-            return distance(base, tip) > 0.86 * length
+            return distance(base, tip) > straightness * length
                 && distance(landmarks[0], tip) > distance(landmarks[0], base) + 0.2 * handSize;
         }
 
@@ -1381,14 +1381,14 @@
             lastHandSeen = now;
             const index = lm[8];
             const pinchGap = distance(lm[4], index) / handSize;
-            const indexExtended = fingerExtended(lm, 5, handSize);
+            const indexExtended = fingerExtended(lm, 5, handSize, 0.78);
             const middleExtended = fingerExtended(lm, 9, handSize);
             const ringExtended = fingerExtended(lm, 13, handSize);
             const pinkyExtended = fingerExtended(lm, 17, handSize);
             // Check the one-finger swipe before pinch. This prevents thumb jitter
             // during a swipe from opening a random photo.
-            const pointing = indexExtended
-                && !middleExtended && !ringExtended && !pinkyExtended;
+            const otherExtendedCount = [middleExtended, ringExtended, pinkyExtended].filter(Boolean).length;
+            const pointing = indexExtended && otherExtendedCount <= 1;
             if (pointing) {
                 lastPointingAt = now;
                 fistFrames = 0;
@@ -1417,9 +1417,9 @@
 
             // Pinch requires a clearly closed index finger and a short thumb-index
             // gap. A recent swipe gets a short cooldown to avoid accidental focus.
-            const pinching = now - lastPointingAt > 320
-                && !indexExtended
-                && pinchGap < (pinchHeld ? 0.52 : 0.34);
+            const pinching = now - lastPointingAt > 260
+                && !pointing
+                && pinchGap < (pinchHeld ? 0.56 : 0.42);
             if (pinching) {
                 handTurn = null;
                 if (!pinchHeld) focusRandomPhoto();
