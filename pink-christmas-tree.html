@@ -1137,12 +1137,38 @@
             const value = shareUrlInput.value;
             shareUrlInput.focus();
             shareUrlInput.select();
+            let copied = false;
             try {
                 await navigator.clipboard.writeText(value);
-            } catch {
-                document.execCommand('copy');
+                copied = true;
+            } catch (error) {
+                console.warn('Clipboard API unavailable', error);
             }
-            shareStatus.textContent = '链接已复制，可以粘贴发送。';
+            if (!copied) {
+                const fallback = document.createElement('textarea');
+                fallback.value = value;
+                fallback.setAttribute('readonly', '');
+                fallback.style.position = 'fixed';
+                fallback.style.left = '-9999px';
+                fallback.style.top = '0';
+                document.body.appendChild(fallback);
+                fallback.focus();
+                fallback.select();
+                fallback.setSelectionRange(0, fallback.value.length);
+                try {
+                    copied = document.execCommand('copy');
+                } catch (error) {
+                    console.warn('Fallback copy failed', error);
+                }
+                fallback.remove();
+            }
+            if (copied) {
+                shareStatus.textContent = '链接已复制，可以切换到微信粘贴发送。';
+            } else {
+                shareUrlInput.focus();
+                shareUrlInput.select();
+                shareStatus.textContent = '自动复制被浏览器拦截，请长按选中的链接并复制。';
+            }
         }
 
         async function shareGiftLinkWithSystem() {
