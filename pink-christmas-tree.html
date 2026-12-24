@@ -252,13 +252,13 @@
         const CONFIG = {
             colors: {
                 bg: 0x000000, 
-                champagneGold: 0xffb6d9, 
-                deepGreen: 0x5b1f4d,     
+                champagneGold: 0xffd8ec,
+                deepGreen: 0x7c2d69,
                 accentRed: 0xff5c9d,     
             },
             particles: {
-                count: compact ? 500 : 900,
-                dustCount: compact ? 120 : 500,
+                count: compact ? 1050 : 1500,
+                dustCount: compact ? 650 : 2500,
                 treeHeight: 24,  
                 treeRadius: 8    
             },
@@ -286,11 +286,6 @@
         let lastVideoTime = -1;
         let lastPrediction = -Infinity;
         let drag = null;
-        let handTurn = null;
-        let handLastSampleAt = 0;
-        let lastPointingAt = -Infinity;
-        let fistFrames = 0;
-        const handSwipeVelocity = { x: 0, y: 0 };
         let pinchHeld = false;
         let lastHandSeen = -Infinity;
         let lastPhotoFocused = null;
@@ -373,7 +368,7 @@
             // retaining a sharper canvas than the old mobile-only DPR=1 setting.
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5));
             renderer.toneMapping = THREE.ReinhardToneMapping; 
-            renderer.toneMappingExposure = 2.2; 
+            renderer.toneMappingExposure = 3.1;
             container.appendChild(renderer.domElement);
             renderer.domElement.style.width = renderer.domElement.style.height = "100%";
             resizeScene();
@@ -388,20 +383,20 @@
         }
 
         function setupLights() {
-            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.95);
             scene.add(ambient);
 
-            const innerLight = new THREE.PointLight(0xffaa00, 2, 20);
+            const innerLight = new THREE.PointLight(0xffb6dd, 3.2, 24);
             innerLight.position.set(0, 5, 0);
             mainGroup.add(innerLight);
 
-            const spotGold = new THREE.SpotLight(0xffcc66, 1200);
+            const spotGold = new THREE.SpotLight(0xffd78a, 1800);
             spotGold.position.set(30, 40, 40);
             spotGold.angle = 0.5;
             spotGold.penumbra = 0.5;
             scene.add(spotGold);
 
-            const spotBlue = new THREE.SpotLight(0x6688ff, 600);
+            const spotBlue = new THREE.SpotLight(0xa6b9ff, 900);
             spotBlue.position.set(-30, 20, -30);
             scene.add(spotBlue);
             
@@ -1235,8 +1230,6 @@
             stream?.getTracks().forEach(track => track.stop());
             video.srcObject = null;
             preview.hidden = true;
-            handTurn = null;
-            handLastSampleAt = 0;
             pinchHeld = false;
             cameraToggle.textContent = '开启摄像头';
             cameraToggle.setAttribute('aria-pressed', 'false');
@@ -1290,14 +1283,14 @@
                     setTimeout(() => reject(new Error('Hand model loading timed out')), 10000);
                 });
                 handLandmarker = await Promise.race([loadPromise, timeout]);
-                if (cameraStream) modeNote.textContent = '手势识别已就绪，拨动食指旋转。';
+                if (cameraStream) modeNote.textContent = '手势识别已就绪，张手展开，握拳收拢。';
             } catch (error) {
                 modeNote.textContent = '手势识别加载较慢，可先用手指拖动画面。稍后完成后会自动启用。';
                 console.warn('Hand recognition failed to load', error);
                 loadPromise.then(landmarker => {
                     if (!handLandmarker) {
                         handLandmarker = landmarker;
-                        if (cameraStream) modeNote.textContent = '手势识别已就绪，拨动食指旋转。';
+                        if (cameraStream) modeNote.textContent = '手势识别已就绪，张手展开，握拳收拢。';
                     }
                 }).catch(() => {});
             } finally {
@@ -1338,7 +1331,7 @@
                 target.visible = true;
                 lastPhotoFocused = target;
             }
-            modeNote.textContent = '单指拖动旋转';
+            modeNote.textContent = '张手展开 · 握拳收拢 · 捏合看照片';
             for (const [name, button] of Object.entries(modeButtons)) {
                 button.setAttribute('aria-pressed', String(name === mode));
             }
@@ -1352,7 +1345,6 @@
 
         function restoreTree() {
             manualRotation = false;
-            handSwipeVelocity.x = handSwipeVelocity.y = 0;
             setMode('TREE');
         }
 
@@ -1371,57 +1363,18 @@
             const lm = result.landmarks?.[0];
             const handSize = lm ? distance(lm[0], lm[9]) : 0;
             if (handSize < 0.02) {
-                handTurn = null;
-                fistFrames = 0;
                 if (now - lastHandSeen > 260) pinchHeld = false;
                 debugInfo.textContent = '请将一只手完整放入画面';
                 return;
             }
 
             lastHandSeen = now;
-            const index = lm[8];
-            const pinchGap = distance(lm[4], index) / handSize;
-            const indexExtended = fingerExtended(lm, 5, handSize, 0.78);
-            const middleExtended = fingerExtended(lm, 9, handSize);
-            const ringExtended = fingerExtended(lm, 13, handSize);
-            const pinkyExtended = fingerExtended(lm, 17, handSize);
-            // Check the one-finger swipe before pinch. This prevents thumb jitter
-            // during a swipe from opening a random photo.
-            const otherExtendedCount = [middleExtended, ringExtended, pinkyExtended].filter(Boolean).length;
-            const pointing = indexExtended && otherExtendedCount <= 1;
-            if (pointing) {
-                lastPointingAt = now;
-                fistFrames = 0;
-                pinchHeld = false;
-                if (!handTurn) {
-                    handTurn = { x: index.x, y: index.y };
-                    handLastSampleAt = now;
-                } else {
-                    const elapsed = Math.max(16, now - handLastSampleAt);
-                    const dx = handTurn.x - index.x; // 摄像头预览水平镜像。
-                    const dy = index.y - handTurn.y;
-                    const travel = Math.hypot(dx, dy);
-                    if (travel > 0.012 && travel < 0.25) {
-                        const scale = Math.min(2.4, 50 / elapsed);
-                        handSwipeVelocity.x = THREE.MathUtils.lerp(handSwipeVelocity.x, dx * 6.5 * scale, 0.72);
-                        handSwipeVelocity.y = THREE.MathUtils.lerp(handSwipeVelocity.y, dy * 4.2 * scale, 0.72);
-                        manualRotation = true;
-                    }
-                    handTurn.x = index.x;
-                    handTurn.y = index.y;
-                    handLastSampleAt = now;
-                }
-                debugInfo.textContent = '食指拨动旋转';
-                return;
-            }
-
-            // Pinch requires a clearly closed index finger and a short thumb-index
-            // gap. A recent swipe gets a short cooldown to avoid accidental focus.
-            const pinching = now - lastPointingAt > 260
-                && !pointing
-                && pinchGap < (pinchHeld ? 0.56 : 0.42);
+            const extended = [5, 9, 13, 17].map(start => fingerExtended(lm, start, handSize));
+            const openPalm = extended.every(Boolean);
+            const closedFist = extended.every(value => !value);
+            const pinchGap = distance(lm[4], lm[8]) / handSize;
+            const pinching = pinchGap < (pinchHeld ? 0.56 : 0.42) && !openPalm && !closedFist;
             if (pinching) {
-                handTurn = null;
                 if (!pinchHeld) focusRandomPhoto();
                 pinchHeld = true;
                 debugInfo.textContent = '已识别捏合';
@@ -1429,27 +1382,13 @@
             }
             pinchHeld = false;
 
-            const fist = !indexExtended
-                && [9, 13, 17].every(start => !fingerExtended(lm, start, handSize));
-            handTurn = null;
-            const tips = [8, 12, 16, 20];
-            const extensionRatio = tips.reduce((sum, tip) => sum + distance(lm[tip], lm[0]), 0) / (4 * handSize);
-            // Do not let one noisy frame during a swipe collapse the tree.
-            // A fist must be stable across several predictions and must be
-            // separated from the most recent pointing gesture.
-            if (fist) fistFrames++;
-            else fistFrames = 0;
-            if (now - lastPointingAt < 520) {
-                debugInfo.textContent = '食指拨动旋转';
-                return;
-            }
-            if (fistFrames >= 4) {
+            if (closedFist) {
                 restoreTree();
-                fistFrames = 0;
-            } else if (extensionRatio > 1.85 && !pinchHeld) {
+                debugInfo.textContent = '握拳收拢';
+            } else if (openPalm) {
                 setMode('SCATTER');
+                debugInfo.textContent = '张手展开';
             }
-            debugInfo.textContent = STATE.mode;
         }
 
         function setupEvents() {
@@ -1459,7 +1398,6 @@
             document.getElementById('folder-input').addEventListener('change', handleImageUpload);
             document.getElementById('gallery-file-input').addEventListener('change', handleImageUpload);
             openPhotos.addEventListener('click', () => {
-                handTurn = null;
                 photoManager.showModal();
             });
             photoSearch.addEventListener('input', updatePhotoManager);
@@ -1481,7 +1419,6 @@
             const canvas = renderer.domElement;
             canvas.addEventListener('pointerdown', (event) => {
                 if (!event.isPrimary || drag || event.button !== 0) return;
-                handTurn = null;
                 drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
                 canvas.setPointerCapture(event.pointerId);
             });
@@ -1532,18 +1469,9 @@
                 }
             }
 
-            if (!manualRotation && !drag && !handTurn) {
-                STATE.rotation.y += (STATE.mode === 'TREE' ? 0.3 : 0.1) * dt;
+            if (!manualRotation && !drag) {
+                STATE.rotation.y += (STATE.mode === 'TREE' ? 0.12 : 0.08) * dt;
                 if (STATE.mode === 'TREE') STATE.rotation.x = THREE.MathUtils.damp(STATE.rotation.x, 0, 3, dt);
-            }
-
-            const handSpeed = Math.hypot(handSwipeVelocity.x, handSwipeVelocity.y);
-            if (handSpeed > 0.001) {
-                STATE.rotation.y += handSwipeVelocity.x * dt;
-                STATE.rotation.x = THREE.MathUtils.clamp(STATE.rotation.x + handSwipeVelocity.y * dt, -0.65, 0.65);
-                const decay = Math.exp(-(handTurn ? 8 : 3.2) * dt);
-                handSwipeVelocity.x *= decay;
-                handSwipeVelocity.y *= decay;
             }
 
             mainGroup.rotation.y = STATE.rotation.y;
