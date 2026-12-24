@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff5f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23ed477f' d='M0 4h2V2h6v2h4V2h6v2h2v6h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2v-2H0z'/%3E%3C/svg%3E">
+<title>手势操作指南 · pp ♥ kk 粉色圣诞树</title>
+<style>
+  :root {
+    --ink:#482333; --text:#684556; --accent:#b62c5b; --line:#ead5de;
+    --paper:#fffbfa; --pink:#f66f9b; --outline:#602b42;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+    background:var(--paper); color:var(--ink); font-size:16px;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 72% 0,#ffe1ec 0,transparent 54%),linear-gradient(#fff3f5,#fffbfa 74%); }
+  ::selection { color:#5e1830; background:#ffcfdf }
+  header,main { width:min(1080px,91%); margin:auto }
+  header,.brand,.tools,.tool,.intro,.meta,.tip,.help summary { display:flex; align-items:center }
+  header { min-height:76px; justify-content:space-between; border-bottom:1px solid #76274d22; gap:12px }
+  .brand { gap:15px; font-size:15px; font-weight:650; letter-spacing:.12em }
+  .brand svg { color:#711d40; width:99px; height:29px }
+  .brand span { border-left:1px solid #d4b1c0; padding-left:16px; line-height:1.1 }
+  .tools { gap:20px }
+  .tool { font-family:inherit; font-size:14px; font-weight:600; line-height:1.25;
+    gap:7px; color:var(--text); background:none; border:0; padding:11px 2px; cursor:pointer; text-decoration:none; white-space:nowrap }
+  .tool svg,.ico { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .open { padding:12px 20px; background:#982749; color:white; border-radius:28px; box-shadow:0 4px 10px #ab34651a }
+  .open svg { width:17px; height:17px; stroke-width:2.2 }
+  .tool:hover { color:var(--accent) }
+  .open:hover { color:white; background:#801839 }
+  :focus-visible { outline:3px solid #ab2955; outline-offset:4px }
+  .intro { min-height:228px; position:relative; justify-content:space-between; gap:8px; padding:24px 0 30px }
+  .start { position:relative; z-index:1 }
+  h1,h2,p { margin:0 }
+  h1 { display:flex; align-items:center; gap:14px; font-size:clamp(38px,4vw,54px); letter-spacing:.045em; line-height:1.25; margin:0 0 17px; font-weight:830 }
+  h1 svg { width:.9em; height:1em; overflow:visible }
+  .start p { display:flex; align-items:baseline; gap:10px; font-size:16px; color:var(--text); line-height:1.8; margin-top:6px }
+  .start .ico { align-self:flex-start; margin-top:.25em; color:var(--accent) }
+  b,strong { color:var(--ink); font-weight:650 }
+  .key { white-space:nowrap; font:700 .8em/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; color:#982749;
+    padding:3px 6px; border:1px solid #f0ccd7; border-radius:5px; background:#fff9fa; letter-spacing:.01em }
+  .tree { position:absolute; width:38%; height:103%; right:0; bottom:0; overflow:visible }
+  .moves { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px }
+  .move { --wash:#ffdae6; --dot:#db4c7c; --dark:#a92c59; --light:#fff2f6;
+    position:relative; padding:19px 24px 23px; background:linear-gradient(180deg,#ffffffa6,white 73%),var(--light);
+    border:1px solid #efdae1; border-radius:24px; box-shadow:0 7px 22px #7e193808, 0 2px 4px #7e193804 }
+  .move:nth-child(2) { --wash:#ffe7c8; --dot:#c66c29; --dark:#97511e; --light:#fff5e7 }
+  .move:nth-child(3) { --wash:#e9e1fc; --dot:#956bc6; --dark:#764998; --light:#f7f1ff }
+  .meta { justify-content:space-between; position:relative; z-index:1; color:var(--dark); font:650 12px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.09em }
+  .meta span:first-child { font:bold italic 21px/1 Georgia,serif; letter-spacing:.01em }
+  .mode { display:inline-flex; align-items:center; gap:7px }
+  .mode:before { content:""; height:6px; width:6px; background:var(--dot); border-radius:50% }
+  .hand { width:100%; height:clamp(150px,14vw,179px); display:block; margin:-5px auto 9px; overflow:visible }
+  .disc { fill:var(--wash); opacity:.77 }
+  .gesture { fill:url(#palm); stroke:var(--outline); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round }
+  .shadow { fill:#ffcbbe; stroke:none }
+  .crease { fill:none; stroke:#c27673; stroke-width:2.1; stroke-linecap:round }
+  .motion { stroke:var(--dark); stroke-width:2.7; fill:none; stroke-linecap:round; stroke-linejoin:round }
+  .move h2 { font-size:clamp(20px,1.8vw,24px); line-height:1.5; letter-spacing:.015em; font-weight:750; margin-bottom:8px }
+  .move h2 span { color:var(--dark) }
+  .move h2 i { display:inline-block; font-style:normal; margin:0 .32em; font-weight:400; opacity:.6 }
+  .move p,.tip p,.faq p { font-size:15px; color:var(--text); line-height:1.75; text-wrap:pretty }
+  .notes { display:grid; grid-template-columns:1.15fr 1fr; margin:23px 0 5px; padding:20px 0; border-radius:20px; background:#fcecf1 }
+  .tip { gap:15px; padding:0 26px; align-items:flex-start }
+  .tip + .tip { border-left:1px solid #e9cbd5 }
+  .tip .badge { width:38px; height:38px; display:grid; place-items:center; flex:none; border-radius:50%; color:var(--accent); background:#fffafa }
+  .badge .ico { width:22px; height:22px }
+  .tip h2 { font-size:17px; line-height:1.5; margin-bottom:3px }
+  kbd { border:1px solid #dfbcca; border-bottom-width:2px; border-radius:5px; background:#fff; color:#9a274e; display:inline-block; padding:1px 6px; font:bold 14px/1.16 Menlo,monospace }
+  .help { padding-bottom:22px }
+  .help summary { list-style:none; cursor:pointer; gap:8px; min-height:56px; padding:10px 4px; width:fit-content; color:#80435c; font-size:15px; font-weight:600 }
+  summary::-webkit-details-marker { display:none }
+  summary .down { width:17px; transition:transform .18s }
+  .help[open] .down { transform:rotate(180deg) }
+  .faq { display:grid; gap:10px; padding:0 5px 10px }
+  .faq b { display:inline-block; margin-right:9px }
+  .defs { width:0; height:0; position:absolute; overflow:hidden }
+  @media (prefers-reduced-motion:no-preference) {
+    .twinkle { transform-box:fill-box; transform-origin:center; animation:shine 3.6s ease-in-out infinite }
+    .late { animation-delay:-1.6s }
+    @keyframes shine { 0%,100% { transform:scale(.85); opacity:.74 } 48% { transform:scale(1.06); opacity:1 } }
+  }
+  @media (max-width:1050px) {
+    header,main { width:93% }
+    .moves { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px } .move { padding:17px 18px 21px }
+    .tree { width:34% } .intro { min-height:210px }
+    .start { max-width:67% } .start p { font-size:15px }
+    .tip { padding:0 20px; gap:12px }
+  }
+  @media (max-width:850px) {
+    .intro { min-height:190px; padding:20px 0 }
+    .moves { gap:11px } .move { padding:15px 14px 18px; border-radius:18px }
+    .move h2 { font-size:18px } .move p,.tip p { font-size:14px } .move h2 i { margin:0 .15em }
+    .tip { padding:0 15px } .hand { height:144px; margin-top:1px }
+  }
+  @media (max-width:720px) {
+    header,main { width:91% }
+    header { min-height:64px }
+    .brand { gap:10px; font-size:13px; letter-spacing:.04em }
+    .brand svg { width:75px } .brand span { padding-left:10px }
+    .tools { gap:13px } .tool { font-size:13px }
+    .print span { display:none } .open { padding:10px 14px; gap:4px }
+    .intro { position:relative; padding:26px 0 20px; min-height:0 }
+    .tree { top:2px; height:106px; width:168px; bottom:auto; right:-5px }
+    .start { max-width:100%; width:100% } h1 { font-size:clamp(28px,6vw,36px); margin:5px 0 32px; min-height:38px }
+    h1 svg { display:none } .start p { font-size:14px; line-height:1.8; gap:8px } .start .ico { width:18px; height:18px }
+    .moves,.notes { display:grid; grid-template-columns:1fr; gap:13px }
+    .move { padding:17px; display:grid; grid-template-columns:30% 1fr; align-items:center; column-gap:14px }
+    .meta { grid-area:1/2/2/3; justify-content:flex-start; gap:9px; margin-bottom:6px; font-size:11px }
+    .meta span:first-child { font-size:16px }
+    .hand { grid-area:1/1/4/2; width:112%; margin:0 -6%; height:auto }
+    .move h2 { grid-area:2/2/3/3; font-size:19px; margin-bottom:3px }
+    .move p { grid-area:3/2/4/3; line-height:1.7 }
+    .notes { padding:17px; margin-top:16px } .tip { padding:0 } .tip + .tip { padding-top:13px; border-top:1px solid #e9cbd5; border-left:0 }
+    .tip h2 { font-size:16px } .faq p { font-size:14px } .faq b { display:block }
+  }
+  @media (max-width:450px) {
+    .tree { width:37%; height:92px; top:5px }
+    .intro { padding-top:22px } h1 { font-size:clamp(24px,7vw,30px); margin-bottom:25px }
+    .move { column-gap:12px; padding:16px 14px } .move h2 { font-size:18px }
+    .tools { gap:10px } .brand svg { width:68px } .brand { gap:8px } .brand span { padding-left:8px }
+    header { flex-wrap:wrap; justify-content:space-between; padding:9px 0; }
+    .tools { gap:7px; margin-left:auto }
+    .open { padding:9px 10px }
+  }
+  @media (max-width:365px) {
+    .brand svg { width:54px } .tools { gap:6px } .open { padding:10px 8px }
+    .brand { font-size:12px } .move { grid-template-columns:26% 1fr; padding:14px 12px }
+    .move h2 { font-size:17px }
+  }
+  @page { size:A4; margin:14mm 12mm }
+  @media print {
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact; animation:none !important }
+    html,body { background:white; min-height:0 }
+    main,header { width:100% } header { min-height:46px } .tools,.help summary .ico { display:none }
+    .brand svg { width:78px }
+    .intro { padding:22px 0; min-height:160px } .start { max-width:70% } .start p { font-size:13px; margin-top:4px }
+    h1 { font-size:33px; margin:0 0 10px } .tree { width:30%; height:94%; top:auto; bottom:0; right:0 }
+    .moves { grid-template-columns:repeat(4,1fr); gap:10px }
+    .move { display:block; box-shadow:none; padding:14px; border-radius:16px }
+    .meta { justify-content:space-between; margin:0 } .hand { width:100%; height:132px; margin:0 auto 5px }
+    .move h2 { font-size:17px } .move p,.tip p,.faq p { font-size:13px }
+    .notes { display:flex; margin:16px 0 6px; padding:15px 0; gap:0 } .tip { width:50%; padding:0 14px; gap:9px }
+    .tip + .tip { border-top:0; border-left:1px solid #e9cbd5; padding-top:0 }
+    .tip h2 { font-size:15px } .tip .badge { width:31px; height:31px }
+    .help summary { min-height:40px; font-size:15px } .faq { display:grid; gap:8px }
+    .faq b { display:inline } .help { padding:0 }
+  }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="palm" x2=".4" y2="1">
+      <stop stop-color="#fffaf2"/><stop offset=".78" stop-color="#ffe6d7"/><stop offset="1" stop-color="#ffcebf"/>
+    </linearGradient>
+    <linearGradient id="knit" x2="0" y2="1">
+      <stop stop-color="#ff94aa"/><stop offset="1" stop-color="#f75a87"/>
+    </linearGradient>
+    <linearGradient id="bough" x2=".25" y2="1">
+      <stop stop-color="#ffc2d9"/><stop offset=".5" stop-color="#ff88b0"/><stop offset="1" stop-color="#f04882"/>
+    </linearGradient>
+    <path id="glint" d="M0-10C1.6-2.7 2.7-1.6 9 0 2.7 1.6 1.6 2.7 0 10-1.6 2.7-2.7 1.6-9 0-2.7-1.6-1.6-2.7 0-10Z"/>
+    <path id="heart" d="M0 7-7.1.1C-11-4.6-5.3-10 0-5.3 5.3-10 11-4.6 7.1.1Z"/>
+    <path id="pixel" d="M-10-6H-8V-8H-2V-6H2V-8H8V-6H10V0H8V2H6V4H4V6H2V8H-2V6H-4V4H-6V2H-8V0H-10Z"/>
+    <g id="cuff" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-32" width="64" height="23" y="0" rx="7" fill="url(#knit)" stroke="#602b42" stroke-width="2.8"/>
+      <path d="M-24 6v11m7-11v11M24 6v11m-7-11v11" stroke="#c73565" stroke-width="2.2"/>
+      <use href="#heart" transform="translate(0 12) scale(.93)" fill="white" stroke="none"/>
+    </g>
+    <g id="snap">
+      <rect x="-15" y="-17" width="30" height="35" rx="1.8" fill="#b7275f" opacity=".28" transform="translate(0 2.5)"/>
+      <rect x="-15" y="-17" width="30" height="35" rx="1.8" fill="#fffdf8"/>
+      <path fill="currentColor" d="M-12-14h24v24h-24z"/>
+      <circle cx="5.3" cy="-8" r="3" fill="#fff1c2"/>
+      <path d="M-12 4-5-5 7 10H-12Z" fill="#fff" opacity=".88"/>
+      <path d="M-2 10 7 0 12 5V10Z" fill="#fff1f3"/>
+      <rect x="-6" y="-20" width="12" height="6" rx="1" fill="#ffe2a4"/>
+    </g>
+    <g id="present" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-28C-27-30-13-47-5-36L0-28C23-28 15-46 6-36Z" fill="none" stroke="currentColor" stroke-width="4"/>
+      <rect x="-18" y="-26" width="36" height="26" rx="3"/>
+      <rect x="-20" y="-29" width="40" height="8" rx="2"/>
+      <path d="M-18-21H18V-18H-18Z" fill="#91204a" opacity=".17"/>
+      <path d="M-4-29H4V0H-4Z" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg role="img" aria-label="pp 爱心 kk" viewBox="0 0 106 30" fill="currentColor">
+      <defs>
+        <path id="p" fill-rule="evenodd" d="M0 7h14v3h3v10h-3v3H5v6H0zm5 4v8h7v-8z"/>
+        <path id="k" d="M0 1h5v12h3v-3h3V7h6v4h-3v3h-3v3h3v3h3v4h-6v-3H8v-3H5v6H0Z"/>
+      </defs>
+      <use href="#p"/><use href="#p" x="20"/><use href="#pixel" fill="#ed477f" transform="translate(53 16) scale(1.12)"/>
+      <use href="#k" x="69"/><use href="#k" x="89"/>
+    </svg>
+    <span>粉色圣诞树</span>
+  </div>
+  <nav class="tools" aria-label="指南工具">
+    <button type="button" class="tool print" aria-label="打印指南" title="打印指南" onclick="window.print()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6m0 8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2M6 14h12v7H6zM18 12h1"/></svg>
+      <span>打印指南</span>
+    </button>
+    <a class="tool open" href="./pink-christmas-tree.html?view=mobile">打开手机版</a>
+    <a class="tool open" href="./pink-christmas-tree.html?view=desktop">打开电脑版</a>
+  </nav>
+</header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <div class="start">
+      <h1 id="title">手势操作指南
+        <svg aria-hidden="true" viewBox="0 0 48 48" fill="#e95988">
+          <use href="#glint" transform="translate(16 24) scale(1.42)"/><use href="#glint" fill="#f4b343" transform="translate(35 9) scale(.77)"/><circle cx="34" cy="34" r="2.7"/>
+        </svg>
+      </h1>
+      <p>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>
+        <span>进到圣诞树后点<b>开启摄像头</b>并允许访问。让一只手完整出现在左下角。</span>
+      </p>
+      <p>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8" r="1.5"/><path d="m3 17 4-4 4 4 6-7 4 4"/></svg>
+        <span>点<b>选择照片</b>添加照片。打开<b>管理照片</b>查看、筛选、隐藏或删除。</span>
+      </p>
+    </div>
+    <svg class="tree" viewBox="0 0 420 244" aria-hidden="true">
+      <defs>
+        <radialGradient id="light"><stop stop-color="#fff"/><stop offset="1" stop-color="#fffbf2" stop-opacity="0"/></radialGradient>
+        <g id="bauble"><circle r="7" fill="#df2e68" opacity=".55" cy="2"/><circle r="7" fill="#ffcd62"/><circle cx="-2.1" cy="-2.4" r="2.3" fill="#fff9da"/></g>
+      </defs>
+      <ellipse cx="225" cy="223" rx="165" ry="14" fill="#fff" opacity=".76"/>
+      <ellipse cx="215" cy="222" rx="130" ry="7" fill="#e994ae" opacity=".21"/>
+      <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 9">
+        <path d="M46 150C-10 90 99 68 230 117S426 133 375 86"/>
+        <path d="M329 165C396 146 396 196 355 203M72 191Q37 182 52 157"/>
+      </g>
+      <g fill="#fff">
+        <circle r="3.8" cx="112" cy="129"/><circle r="3" cx="144" cy="51"/><circle r="3" cx="283" cy="37"/><circle r="4" cx="333" cy="145"/><circle r="3" cx="75" cy="51"/><circle r="2" cx="52" cy="92"/><circle r="4" cx="310" cy="85"/><circle r="4" cx="372" cy="148"/>
+        <use href="#glint" transform="translate(167 28) scale(.84)"/><use href="#glint" transform="translate(77 131)"/><use href="#glint" transform="translate(354 105) scale(1.2)"/>
+      </g>
+      <g fill="#fb7da0">
+        <use href="#pixel" transform="translate(105 76) rotate(-10) scale(1.05)"/>
+        <use href="#pixel" transform="translate(312 58) rotate(10) scale(.85)"/>
+        <use href="#pixel" transform="translate(363 161) rotate(7) scale(.62)"/>
+      </g>
+      <g fill="#f6ab3a">
+        <use href="#glint" transform="translate(145 100) scale(.8)"/>
+        <use href="#glint" transform="translate(48 168) scale(.8)"/>
+        <use href="#glint" transform="translate(379 69) scale(.93)"/>
+        <use href="#glint" transform="translate(280 83) scale(.75)"/>
+      </g>
+      <rect x="202" y="191" width="30" height="32" rx="4" fill="#b05a57"/>
+      <g fill="url(#bough)" stroke="#d73b71" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M216 74Q180 143 118 191C106 202 138 210 157 205Q170 218 195 210Q216 225 241 210Q271 219 281 205C304 210 326 201 312 189Q254 142 216 74Z"/>
+        <path d="M216 51Q184 110 144 143C131 156 158 160 174 157Q194 170 216 160Q235 171 256 157C273 161 299 155 286 143Q241 101 216 51Z"/>
+        <path d="M216 28Q197 70 167 99C153 113 189 115 201 110Q214 121 233 111C254 116 278 110 264 99Q237 73 216 28Z"/>
+      </g>
+      <g fill="none" stroke-linecap="round">
+        <path d="M196 69Q215 86 247 85M168 122Q213 144 266 124M143 173Q211 207 287 170" stroke="#e7437c" stroke-width="8"/>
+        <path d="M196 66Q215 83 247 82M168 119Q213 141 266 121M143 170Q211 204 287 167" stroke="#fffbee" stroke-width="6.5"/>
+      </g>
+      <use href="#bauble" transform="translate(229 65) scale(.8)"/>
+      <use href="#bauble" x="184" y="99"/><use href="#bauble" x="212" y="134"/>
+      <use href="#bauble" x="262" y="142"/><use href="#bauble" x="151" y="182"/>
+      <use href="#bauble" x="231" y="175"/><use href="#bauble" x="272" y="190"/>
+      <g fill="#fff3f4">
+        <use href="#glint" transform="translate(236 104) scale(.76)"/>
+        <use href="#glint" transform="translate(196 160) scale(.83)"/>
+        <use href="#glint" transform="translate(207 200) scale(.62)"/>
+        <circle cx="227" cy="151" r="3"/><circle cx="160" cy="142" r="3"/><circle cx="177" cy="199" r="4"/><circle cx="245" cy="201" r="3"/><circle cx="251" cy="98" r="3"/>
+      </g>
+      <use href="#snap" transform="translate(213 94) rotate(10) scale(.76)" color="#a472c1"/>
+      <use href="#snap" transform="translate(185 139) rotate(-11) scale(.86)" color="#e79850"/>
+      <use href="#snap" transform="translate(254 165) rotate(13) scale(.9)" color="#c35e94"/>
+      <use href="#snap" transform="translate(188 181) rotate(-9) scale(.81)" color="#9b80cf"/>
+      <use href="#present" transform="translate(117 222) scale(1.4 1.36)" fill="#ee487f" color="#ffdb89"/>
+      <use href="#present" transform="translate(81 224) scale(.93 .86)" fill="#ffbf55" color="#fff9e7"/>
+      <use href="#present" transform="translate(320 221) scale(1.25 1.42)" fill="#fba4c1" color="#e12f61"/>
+      <use href="#present" transform="translate(282 226) scale(1.07 .84)" fill="#fcc955" color="#fff8f4"/>
+      <circle fill="url(#light)" cx="216" cy="34" r="40"/>
+      <g class="twinkle"><path d="m216 10 7.3 15.6 17.3 2.2-12.8 12 3.5 17-15.3-8.6-15.3 8.6 3.5-17-12.8-12 17.3-2.2Z" fill="#fffdf5" stroke="#f7b138" stroke-width="3" stroke-linejoin="round"/></g>
+    </svg>
+  </section>
+
+  <ol class="moves" aria-label="三种手势">
+    <li class="move">
+      <div class="meta"><span aria-hidden="true">01</span><span class="mode" lang="en">SCATTER</span></div>
+      <svg class="hand" viewBox="0 0 240 180" role="img" aria-label="掌心朝向镜头，五指分开。">
+        <circle class="disc" cx="120" cy="91" r="78"/>
+        <g class="motion">
+          <path d="M44 83H22m8-8-8 8 8 8m166-8h22m-8-8 8 8-8 8"/>
+        </g>
+        <g class="gesture">
+          <path d="M95 149Q94 139 80 127L49 92C42 82 54 74 64 82L88 102Q90 94 87 85L71 41C67 28 82 23 87 36L104 76 100 23C99 10 117 9 118 22L124 74 135 30C138 18 154 22 152 35L143 81 161 52C168 41 181 50 176 61L161 96Q158 126 143 142L143 150Z"/>
+          <path d="M95 144Q94 136 82 127L58 100Q77 115 91 122 110 132 129 124 145 117 156 99 155 120 142 138L141 146Z" class="shadow"/>
+          <path d="M88 102Q105 101 111 120M105 89Q120 85 137 91" class="crease"/>
+          <path d="M78 39 82 49M107 24l1 11m33-1-2 11M168 56l-4 8" stroke="white" stroke-width="4"/>
+        </g>
+        <use href="#cuff" transform="translate(119 141) rotate(-2)"/>
+        <use href="#glint" fill="#ed6991" transform="translate(54 44) scale(.88)"/>
+        <use href="#glint" fill="#efad3f" transform="translate(179 130) scale(.96)"/>
+        <circle fill="#ed6991" cx="65" cy="137" r="3"/>
+        <circle fill="#efad3f" cx="182" cy="32" r="3"/>
+      </svg>
+      <h2><span>张手</span><i>·</i>散开照片</h2>
+      <p>掌心朝向镜头，五指分开，照片和装饰就会散开。</p>
+    </li>
+    <li class="move">
+      <div class="meta"><span aria-hidden="true">02</span><span class="mode" lang="en">FOCUS</span></div>
+      <svg class="hand" viewBox="0 0 240 180" role="img" aria-label="用拇指和食指的指尖围成一个圆，另外三根手指伸直。">
+        <circle class="disc" cx="120" cy="91" r="78"/>
+        <g class="gesture">
+          <path fill-rule="evenodd" d="M102 150Q99 139 88 133L66 118Q53 109 51 94L50 83Q50 74 59 74C47 69 54 59 64 55Q86 45 105 69L94 26C91 14 107 9 111 22L125 65 130 22C131 9 147 11 147 24L145 72 165 40C172 29 186 38 180 50L160 92Q161 122 148 140L147 150ZM72 92Q71 88 69 82Q68 77 63 74Q75 66 87 77Q93 82 99 92Q96 104 84 103Q75 102 72 92Z"/>
+          <path class="shadow" d="M54 87Q56 104 70 112L94 125Q117 136 141 119 150 113 157 95 157 122 146 138L145 150H104Q104 140 90 133L68 117Q53 105 54 87Z"/>
+          <path d="M98 94Q108 83 124 87M97 104Q113 105 118 119" class="crease"/>
+          <path d="M59 74Q61 75 64 74" fill="none"/>
+          <path d="M101 25 104 35M137 24l-1 11M173 44l-5 9M70 60Q78 57 85 61" stroke="white" stroke-width="4"/>
+        </g>
+        <use href="#cuff" transform="translate(124 141) rotate(2)"/>
+        <circle cx="57" cy="74" r="4.4" fill="#ef5791" stroke="white" stroke-width="1.5"/>
+        <use href="#glint" class="twinkle" fill="#ffcf4d" stroke="white" stroke-width="1.2" transform="translate(37 47) scale(.98)"/>
+        <g class="motion" stroke-width="2"><path d="m31 60 8 5m-14 9h10m-5 14 9-5"/></g>
+        <use href="#pixel" fill="#fa729d" transform="translate(65 27) rotate(-12) scale(.91)"/>
+        <use href="#pixel" fill="#f25687" transform="translate(194 103) rotate(12) scale(.81)"/>
+        <use href="#glint" transform="translate(183 131) scale(.83)" fill="#e7a139"/>
+        <circle fill="#edb34b" cx="55" cy="124" r="3"/>
+      </svg>
+      <h2><span>捏合</span><i>·</i>放大照片</h2>
+      <p>让<b>拇指和食指的指尖碰在一起</b>，像比一个「OK」。照片会放大，相框周围会绽放爱心烟花。</p>
+    </li>
+    <li class="move">
+      <div class="meta"><span aria-hidden="true">03</span><span class="mode" lang="en">TREE</span></div>
+      <svg class="hand" viewBox="0 0 240 180" role="img" aria-label="把四指收进掌心，拇指包在外面，握成拳头。">
+        <circle class="disc" cx="120" cy="91" r="78"/>
+        <g class="motion">
+          <path d="M31 87h20m-7-7 7 7-7 7m166-7h-20m7-7-7 7 7 7"/>
+        </g>
+        <g class="gesture">
+          <path d="M95 149 92 134Q68 115 67 90L69 62 170 67 170 97Q167 118 148 136L147 150Z"/>
+          <path class="shadow" d="M70 98Q78 115 97 120 140 131 168 99 164 115 146 135L145 148H97L94 133Q73 114 70 98Z"/>
+          <path d="M68 83 69 52C70 33 95 33 96 51L97 82Q88 105 68 83Z"/>
+          <path d="M95 78 95 45C96 26 122 26 122 47L122 79C121 96 96 96 95 78Z"/>
+          <path d="M122 78 122 51C123 32 148 33 148 51L148 80C147 99 123 98 122 78Z"/>
+          <path d="M148 82 148 63C148 46 171 46 172 62L171 84C171 101 148 102 148 82Z"/>
+          <path d="M74 112C63 103 62 85 73 76Q83 68 92 69L124 71C135 72 133 87 122 91L103 94Q112 99 114 111"/>
+          <path d="M100 94Q108 99 110 110M156 84l8 1M131 80l8 1" class="crease"/>
+          <path d="M76 54Q76 47 82 46M103 49Q102 41 108 40M130 51Q130 46 136 46M155 65Q155 60 161 59M78 82Q84 77 93 77" stroke="white" fill="none" stroke-width="4"/>
+        </g>
+        <use href="#cuff" transform="translate(121 140) rotate(-2)"/>
+        <use href="#glint" fill="#9e7ed3" transform="translate(54 45) scale(.8)"/>
+        <use href="#glint" fill="#f3ad3d" transform="translate(178 34) scale(1.03)"/>
+        <use href="#glint" fill="#9e7ed3" transform="translate(187 130) scale(.74)"/>
+        <circle fill="#f3ad3d" cx="54" cy="125" r="3.3"/>
+      </svg>
+      <h2><span>握拳</span><i>·</i>还原圣诞树</h2>
+      <p>四指收进掌心，拇指包在外面。照片和装饰会<b>重新聚成圣诞树</b>，缓缓旋转。</p>
+    </li>
+    <li class="move">
+      <div class="meta"><span aria-hidden="true">04</span><span class="mode" lang="en">SWIPE</span></div>
+      <svg class="hand" viewBox="0 0 240 180" role="img" aria-label="只伸出食指，像划屏幕一样左右拨动。">
+        <circle class="disc" cx="120" cy="91" r="78"/>
+        <g class="motion" stroke-width="2"><path d="M29 91h42m-10-9 10 9-10 9M211 91h-42m10-9-10 9 10 9"/><path d="M53 55h25m-7-7 7 7-7 7M187 55h-25m7-7-7 7 7 7" opacity=".55"/></g>
+        <g class="gesture">
+          <path d="M92 149Q92 134 82 122L66 103Q60 95 66 88 72 82 80 89L99 105 99 43Q99 28 111 28 123 28 123 43L123 87 128 53Q130 40 141 42 152 44 150 58L147 91 154 66Q157 54 167 57 177 60 173 73L163 106Q160 130 146 146L146 150Z"/>
+          <path class="shadow" d="M93 145Q93 134 83 122L67 103Q61 95 67 89L98 113Q112 123 133 116 150 111 162 96 158 123 145 144L145 149Z"/>
+          <path d="M99 105Q113 99 128 106M101 117Q117 112 132 119" class="crease"/>
+          <path d="M108 31 109 42M140 46l-2 11M166 61l-5 10" stroke="white" stroke-width="4"/>
+        </g>
+        <use href="#cuff" transform="translate(121 141) rotate(-2)"/>
+        <use href="#glint" fill="#ed6991" transform="translate(46 47) scale(.88)"/>
+        <use href="#pixel" fill="#f25687" transform="translate(188 125) rotate(12) scale(.8)"/>
+      </svg>
+      <h2><span>拨动</span><i>·</i>旋转画面</h2>
+      <p>只伸出食指，像划屏幕一样左右拨动。<b>拨得越快，树转得越快</b>，手指停住后不会继续加速。</p>
+    </li>
+  </ol>
+
+  <section class="notes" aria-label="操作小提示">
+    <div class="tip">
+      <span class="badge">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 0 1 14-3l2 2m0-5v5h-5M20 15a8.5 8.5 0 0 1-14 3l-2-2m0 5v-5h5"/></svg>
+      </span>
+      <div>
+        <h2>想换一张照片？</h2>
+        <p><b>松开拇指和食指，再碰一次。</b>树上有多张照片时，每次会放大另一张。持续捏住会停在当前照片。</p>
+      </div>
+    </div>
+    <div class="tip">
+      <span class="badge">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>
+      </span>
+      <div>
+        <h2>怎么旋转画面？</h2>
+        <p>手机用一根手指拖动，电脑用鼠标拖动。使用摄像头时，只伸出食指，像划屏幕一样拨动。拨动速度会决定旋转速度，停住手指就不会持续转圈。</p>
+      </div>
+    </div>
+  </section>
+  <details class="help">
+    <summary>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4 2.4Q12 12 12 13.5M12 17h.01"/></svg>
+      手势没反应，怎么办？
+      <svg class="ico down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="faq">
+      <p><b>左下角没有预览</b>点开启摄像头，确认浏览器允许访问。如果在聊天应用里打不开摄像头，请用 Safari 或 Chrome 打开链接。</p>
+      <p><b>识别不到手势</b>让手朝向光源，在预览中露出手腕和所有指尖。只伸一只手，拨动食指时保持动作短而明显，观察左下角是否显示相应模式。</p>
+      <p><b>镜头没认出捏合</b>让手掌和指尖留在预览画面内，拇指和食指的指尖相碰后稍停一下。可以把其他三指稍微伸开。</p>
+      <p><b>显示 <span lang="en">FOCUS</span> 却没有照片</b>点选择照片添加照片，或打开管理照片，勾选想在树上展示的照片。</p>
+      <p><b>下次打开能看到照片吗？</b>照片和展示状态会自动保存在当前浏览器。请在同一设备和浏览器打开链接。电脑按 <kbd>H</kbd> 可隐藏或恢复操作界面。</p>
+    </div>
+  </details>
+</main>
+<script>
+  // 打印时一并展开常见问题，打印结束恢复原状。
+  const help = document.querySelector('.help');
+  let previouslyOpen;
+  window.addEventListener('beforeprint', () => {
+    previouslyOpen = help.open;
+    help.open = true;
+  });
+  window.addEventListener('afterprint', () => { help.open = previouslyOpen; });
+</script>
+</body>
+</html>

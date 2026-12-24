@@ -1,0 +1,131 @@
+:root { color-scheme: dark; --control-ink: #ffe5f0; --control-bg: #26101eef; font-family: system-ui, sans-serif; }
+body { font-family: inherit; background: radial-gradient(ellipse at 50% 40%, #220d24, #070409 73%); }
+#name-mark { font-size: min(24vw, 300px); }
+#canvas-container { height: 100%; width: 100%; touch-action: none; }
+#canvas-container canvas { display: block; }
+#ui-layer { padding: calc(env(safe-area-inset-top) + 21px) 12px 0; }
+#ui-layer h1 { font-size: clamp(25px, 4vw, 53px); letter-spacing: .105em; text-align: center; }
+.toolbar, .controls-wrapper, .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+.toolbar { position: absolute; left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); }
+.actions { flex-wrap: nowrap; }
+.controls-wrapper { flex-direction: row; position: static; margin-top: 11px; }
+.control { color: var(--control-ink); border: 1px solid #e890b373; border-radius: 22px; padding: 0 13px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--control-bg); cursor: pointer; gap: 3px; font: 600 14px/1 system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.control:hover, .control[aria-pressed="true"] { background: #622343; border-color: #efa8c2; }
+.control:focus-visible, .control:focus-within { outline: 2px solid #ffbada; outline-offset: 2px; }
+.control:disabled { opacity: .64; cursor: wait; }
+.control input[type="file"] { display: block; opacity: 0; width: 1px; height: 1px; position: absolute; }
+#camera-toggle { background: #8b3156; color: #fff; }
+#camera-toggle[aria-pressed="true"] { background: #49213b; }
+#mode-note { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 7px; text-align: center; color: #ffe7f3; font-size: 13px; text-shadow: 0 1px 5px #000; pointer-events: none; }
+#mode-note:empty { display: none; }
+#webcam-wrapper { width: min(22vw, 230px); height: auto; aspect-ratio: 4 / 3; left: max(16px, env(safe-area-inset-left)); bottom: 78px; border-color: #e890b373; border-radius: 12px; }
+#webcam-wrapper[hidden] { display: none; }
+#debug-info { color: #fff0f6; font-family: system-ui, sans-serif; font-size: 11px; }
+#loader .loader-text { color: #ffe5f0; text-transform: none; letter-spacing: .035em; text-align: center; padding: 0 18px; }
+#loader-options { display: flex; gap: 9px; margin-top: 18px; }
+#loader-options[hidden] { display: none; }
+.no-script { position: fixed; z-index: 110; inset: auto 12px 10%; text-align: center; }
+@media (max-width: 600px) {
+  #ui-layer { padding-top: max(8px, env(safe-area-inset-top)); }
+  .folder { display: none; }
+  #webcam-wrapper { width: min(27vw, 110px); bottom: calc(80px + env(safe-area-inset-bottom)); left: 10px; }
+  .toolbar { bottom: max(9px, env(safe-area-inset-bottom)); }
+  #mode-note { max-width: 66%; left: 34%; }
+}
+[data-view="mobile"] .folder { display: none; }
+[data-view="mobile"] #webcam-wrapper { width: min(27vw, 110px); }
+@media (max-width: 350px) {
+  .toolbar, .actions, .controls-wrapper { gap: 5px; }
+  .control { padding: 0 9px; font-size: 13px; }
+}
+@media (max-height: 460px) {
+  #ui-layer { padding-top: 3px; }
+  #ui-layer h1 { font-size: 24px; }
+  .controls-wrapper { margin-top: 4px; }
+  #webcam-wrapper { width: 95px; }
+  .toolbar { bottom: 5px; }
+}
+
+.photo-manager {
+  width: min(calc(100% - 24px), 680px);
+  max-height: min(720px, calc(100vh - 36px));
+  max-height: min(720px, calc(100dvh - 36px));
+  padding: 0;
+  border: 1px solid #aa5b7f;
+  border-radius: 20px;
+  background: #1d1120;
+  color: #fff2f8;
+  box-shadow: 0 22px 80px #0009;
+  overflow: hidden;
+}
+.photo-manager::backdrop { background: #0b040dd1; }
+.photo-manager-content {
+  display: flex;
+  flex-direction: column;
+  max-height: min(720px, calc(100vh - 38px));
+  max-height: min(720px, calc(100dvh - 38px));
+  padding: 20px 22px;
+  box-sizing: border-box;
+}
+.photo-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.photo-heading h2 { margin: 0; font-size: 24px; line-height: 1.25; }
+#photo-count { margin: 5px 0 0; font-size: 14px; color: #e1aeca; }
+.photo-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  margin: 16px 0 11px;
+}
+.photo-filters > input, .photo-filters > select {
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #a56688;
+  border-radius: 10px;
+  color: #fff2f8;
+  background: #301e33;
+  padding: 0 10px;
+  font: 16px system-ui, sans-serif;
+}
+.photo-filters > input::placeholder { color: #e1aeca; }
+.photo-add { background: #8b3156; border-color: #c682a5; }
+#photo-import-status { color: #f3bdd9; font-size: 14px; margin: 0 0 10px; }
+#photo-import-status:empty { display: none; }
+.photo-storage { color: #d6adca; font-size: 13px; line-height: 1.5; margin: 0 0 8px; }
+.photo-results { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.photo-empty { margin: 0; padding: 28px 10px; color: #ebc2d8; text-align: center; }
+#photo-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.photo-card {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #734a63;
+  border-radius: 12px;
+  background: #29192d;
+  padding: 8px;
+}
+.photo-card[hidden] { display: none; }
+.photo-thumbnail {
+  display: block;
+  width: 76px;
+  height: 68px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #100a14;
+}
+.photo-name { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+.photo-actions .control { min-height: 40px; padding-inline: 9px; }
+.photo-remove { color: #ffd0de; }
+.photo-visibility { display: flex; align-items: center; gap: 5px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.photo-visibility > input { margin: 0; width: 18px; height: 18px; accent-color: #f18cbd; }
+.photo-manager :focus-visible { outline: 2px solid #ffd4e6; outline-offset: -1px; }
+@media (max-width: 480px) {
+  .photo-manager-content { padding: 14px 12px; }
+  .photo-filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .photo-filters > input { grid-column: 1 / -1; }
+  .photo-card { grid-template-columns: 55px minmax(0, 1fr); gap: 8px; }
+  .photo-thumbnail { width: 55px; height: 57px; }
+  .photo-visibility, .photo-actions .control { font-size: 13px; }
+}
