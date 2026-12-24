@@ -121,6 +121,14 @@ body { font-family: inherit; background: radial-gradient(ellipse at 50% 40%, #22
 .photo-visibility { display: flex; align-items: center; gap: 5px; min-height: 40px; font-size: 14px; cursor: pointer; }
 .photo-visibility > input { margin: 0; width: 18px; height: 18px; accent-color: #f18cbd; }
 .photo-manager :focus-visible { outline: 2px solid #ffd4e6; outline-offset: -1px; }
+.share-dialog { border: 0; border-radius: 20px; padding: 0; color: #fff4fa; background: #260d22; width: min(92vw, 520px); box-shadow: 0 18px 70px #000b; }
+.share-dialog::backdrop { background: #0b040dcc; }
+.share-dialog-content { padding: 22px; }
+.share-dialog h2 { margin: 0 0 8px; font-size: 22px; }
+.share-dialog p { color: #e8bfd3; line-height: 1.5; }
+#share-url { width: 100%; box-sizing: border-box; border: 1px solid #c682a5; border-radius: 10px; padding: 11px; color: #fff; background: #130914; font: 13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#share-status { min-height: 1.4em; margin: 10px 0 0; color: #ffbdd9; }
 @media (max-width: 480px) {
   .photo-manager-content { padding: 14px 12px; }
   .photo-filters { grid-template-columns: minmax(0, 1fr) auto; }

@@ -189,7 +189,7 @@
             <a class="control" href="./index.html">手势指南</a>
         </div>
         <div class="toolbar">
-            <p id="mode-note" role="status">单指拖动旋转</p>
+            <p id="mode-note" role="status">张手展开 · 握拳收拢 · 捏合看照片</p>
             <div class="actions" aria-label="不用摄像头也能操作">
                 <button class="control" type="button" id="scatter" aria-pressed="false">散开照片</button>
                 <button class="control" type="button" id="focus" aria-pressed="false">放大一张</button>
@@ -226,6 +226,19 @@
                 <p class="photo-empty" id="photo-empty">选择照片后，它们会挂到树上。</p>
                 <ul id="photo-list" aria-label="已添加的照片"></ul>
             </div>
+        </div>
+    </dialog>
+    <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+        <div class="share-dialog-content">
+            <h2 id="share-title">分享惊喜链接</h2>
+            <p>复制下面的链接发给朋友，对方打开后就能看到这棵树。</p>
+            <input id="share-url" type="text" readonly aria-label="分享链接">
+            <div class="share-actions">
+                <button class="control" type="button" id="copy-share">复制链接</button>
+                <button class="control" type="button" id="native-share">系统分享</button>
+                <form method="dialog"><button class="control" type="submit">关闭</button></form>
+            </div>
+            <p id="share-status" role="status"></p>
         </div>
     </dialog>
     <template id="photo-card">
@@ -317,6 +330,11 @@
         const photoCard = document.getElementById('photo-card');
         const importStatus = document.getElementById('photo-import-status');
         const photoStorage = document.getElementById('photo-storage');
+        const shareDialog = document.getElementById('share-dialog');
+        const shareUrlInput = document.getElementById('share-url');
+        const copyShare = document.getElementById('copy-share');
+        const nativeShare = document.getElementById('native-share');
+        const shareStatus = document.getElementById('share-status');
         const modeButtons = {
             SCATTER: document.getElementById('scatter'),
             FOCUS: document.getElementById('focus'),
@@ -1102,16 +1120,41 @@
                     modeNote.textContent = '照片总大小超过链接限制，请减少照片数量后再试。';
                     return;
                 }
-                try {
-                    await navigator.clipboard.writeText(url);
-                    modeNote.textContent = '分享链接已复制，发给对方即可打开。';
-                } catch {
-                    window.prompt('复制这个分享链接', url);
-                    modeNote.textContent = '分享链接已生成，请复制弹窗中的内容。';
-                }
+                shareUrlInput.value = url;
+                shareStatus.textContent = '';
+                shareDialog.showModal();
+                shareUrlInput.focus();
+                shareUrlInput.select();
+                modeNote.textContent = '分享链接已生成，请复制或使用系统分享。';
             } finally {
                 shareGift.disabled = false;
                 shareGift.textContent = '分享惊喜链接';
+            }
+        }
+
+        async function copyGiftLink() {
+            const value = shareUrlInput.value;
+            shareUrlInput.focus();
+            shareUrlInput.select();
+            try {
+                await navigator.clipboard.writeText(value);
+            } catch {
+                document.execCommand('copy');
+            }
+            shareStatus.textContent = '链接已复制，可以粘贴发送。';
+        }
+
+        async function shareGiftLinkWithSystem() {
+            const value = shareUrlInput.value;
+            if (!navigator.share) {
+                shareStatus.textContent = '此浏览器不支持系统分享，请点击复制链接。';
+                return;
+            }
+            try {
+                await navigator.share({ title: '一棵粉色圣诞树', text: '送你一个小惊喜', url: value });
+                shareStatus.textContent = '已打开系统分享面板。';
+            } catch (error) {
+                if (error.name !== 'AbortError') shareStatus.textContent = '系统分享失败，请点击复制链接。';
             }
         }
 
@@ -1404,6 +1447,8 @@
             photoFilter.addEventListener('change', updatePhotoManager);
             cameraToggle.addEventListener('click', toggleCamera);
             shareGift.addEventListener('click', createGiftLink);
+            copyShare.addEventListener('click', copyGiftLink);
+            nativeShare.addEventListener('click', shareGiftLinkWithSystem);
             modeButtons.SCATTER.addEventListener('click', () => setMode('SCATTER'));
             modeButtons.FOCUS.addEventListener('click', focusRandomPhoto);
             modeButtons.TREE.addEventListener('click', restoreTree);
