@@ -1106,17 +1106,17 @@
                 for (const photo of photos) {
                     const image = photo.particle.mesh.children.find(child => child.material?.map)?.material.map?.image;
                     if (!image) continue;
-                    const maxSide = 720;
+                    const maxSide = 420;
                     const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
                     const canvas = document.createElement('canvas');
                     canvas.width = Math.max(1, Math.round(image.width * scale));
                     canvas.height = Math.max(1, Math.round(image.height * scale));
                     canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-                    records.push({ name: photo.name, src: canvas.toDataURL('image/jpeg', 0.78) });
+                    records.push({ name: photo.name, src: canvas.toDataURL('image/jpeg', 0.58) });
                 }
                 const url = `${location.href.split('#')[0]}#gift=${encodeGift({ version: 1, photos: records })}`;
-                if (url.length > 1800000) {
-                    modeNote.textContent = '照片总大小超过链接限制，请减少照片数量后再试。';
+                if (url.length > 900000) {
+                    modeNote.textContent = '照片总大小超过微信链接限制，请减少照片数量后再试。';
                     return;
                 }
                 shareUrlInput.value = url;
@@ -1166,6 +1166,7 @@
                 shareUrlInput.focus();
                 shareUrlInput.select();
                 shareStatus.textContent = '自动复制被浏览器拦截，请长按选中的链接并复制。';
+                window.prompt('请复制下面的分享链接', value);
             }
         }
 
